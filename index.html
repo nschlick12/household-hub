@@ -628,7 +628,6 @@
       <section class="col">
         <div class="col-header">
           <h2 class="col-title">Garage &amp; Home</h2>
-          <span class="status-badge">Sheet</span>
         </div>
         <div id="upkeep-list"></div>
       </section>
@@ -1041,7 +1040,31 @@
         </div>
       `).join('');
     }
-
+    function markUpkeepDone(id) {
+      const item = state.upkeep.find(u => u.id === id);
+      if (!item) return;
+      const todayLabel = new Intl.DateTimeFormat('en-US', {
+        month: 'short', day: 'numeric', year: 'numeric'
+      }).format(new Date());
+      item.status = 'Logged';
+      item.tone = 'ok';
+      item.pct = 12;
+      item.detail = `Done ${todayLabel}`;
+      item.saltAutoAdded = false;
+      saveState();
+      renderUpkeep();
+      postToHub({
+        action: 'updateUpkeep',
+        id: item.id,
+        status: item.status,
+        tone: item.tone,
+        pct: item.pct,
+        detail: item.detail,
+        nextDueDate: item.nextDueDate || '',
+        saltAutoAdded: false
+      });
+      toast(`${item.name} marked done`);
+    }
     function renderUpkeep() {
       const el = document.getElementById('upkeep-list');
       if (!el) return;
@@ -1049,7 +1072,7 @@
         const tone = u.tone || 'ok';
         const pct = Math.max(0, Math.min(100, Number(u.pct) || 0));
         return `
-          <div class="upkeep-card">
+          <button type="button" class="upkeep-card" onclick="markUpkeepDone('${u.id}')" title="Tap to mark done">
             <div class="upkeep-top">
               <span class="upkeep-name">${u.name}</span>
               <span class="upkeep-badge ${tone}">${u.status}</span>
