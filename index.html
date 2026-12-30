@@ -157,11 +157,11 @@
     .icon-btn:hover { background: var(--bg-surface); }
 
     /* =========================================================
-       MAIN 4-COLUMN ARCHITECTURAL GRID (48% / 19% / 17% / 16%)
+       MAIN 4-COLUMN ARCHITECTURAL GRID (36% / 26% / 20% / 18%)
        ========================================================= */
     main.board {
       display: grid;
-      grid-template-columns: 48fr 19fr 17fr 16fr;
+      grid-template-columns: 36fr 26fr 20fr 18fr;
       height: 100%;
       min-height: 0;
       overflow: hidden;
@@ -273,22 +273,22 @@
       justify-content: space-between;
       align-items: center;
       font-family: var(--font-mono);
-      font-size: clamp(13px, 1.05vw, 15px);
+      font-size: clamp(12px, 0.95vw, 14px);
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--ink-muted);
-      padding: 14px 0 7px;
+      padding: 12px 0 6px;
       border-bottom: 1px solid var(--hairline);
       margin-bottom: 4px;
     }
     .event-row {
       width: 100%;
       display: grid;
-      grid-template-columns: 98px 11px 1fr;
+      grid-template-columns: 86px 11px 1fr;
       align-items: start;
-      gap: 12px;
-      padding: 13px 6px;
+      gap: 10px;
+      padding: 11px 6px;
       background: transparent;
       border: none;
       border-bottom: 1px solid var(--hairline);
@@ -298,22 +298,22 @@
     }
     .event-row:hover { background: var(--bg-surface); }
     .event-row.done { opacity: 0.45; text-decoration: line-through; }
-    .event-row .dot { width: 10px; height: 10px; margin-top: 7px; }
+    .event-row .dot { width: 10px; height: 10px; margin-top: 6px; }
     .event-time {
       font-family: var(--font-mono);
-      font-size: clamp(14px, 1.15vw, 17px);
+      font-size: clamp(13px, 1vw, 15px);
       font-weight: 700;
       color: var(--ink-muted);
       padding-top: 1px;
     }
     .event-title {
-      font-size: clamp(18px, 1.45vw, 22px);
+      font-size: clamp(16px, 1.25vw, 19px);
       font-weight: 600;
       color: var(--ink-primary);
       line-height: 1.25;
     }
     .event-meta {
-      font-size: clamp(13px, 1vw, 15px);
+      font-size: clamp(12px, 0.9vw, 14px);
       color: var(--ink-muted);
       margin-top: 2px;
     }
@@ -321,27 +321,30 @@
     /* KITCHEN & GROCERIES (COL 2) */
     .dinner-box {
       background: var(--bg-elevated);
-      border: 1px solid var(--hairline);
-      border-radius: 4px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
+      border: 1px solid var(--hairline-strong);
+      border-left: 4px solid var(--accent-amber);
+      border-radius: 5px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
     .dinner-label {
       font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: var(--ink-subtle);
-      margin-bottom: 4px;
+      color: var(--accent-amber);
+      margin-bottom: 6px;
     }
     .dinner-input {
       width: 100%;
       border: none;
       background: transparent;
       font-family: var(--font-serif);
-      font-size: 19px;
+      font-size: clamp(22px, 1.9vw, 28px);
       font-weight: 600;
+      line-height: 1.2;
       color: var(--ink-primary);
       outline: none;
     }
@@ -621,7 +624,7 @@
 
     <!-- 4-COLUMN ARCHITECTURAL BOARD -->
     <main class="board">
-      <!-- COL 1: SCHEDULE (48%) -->
+      <!-- COL 1: SCHEDULE (36%) -->
       <section class="col">
         <div class="col-header">
           <h2 class="col-title">Next 7 Days</h2>
@@ -640,7 +643,7 @@
         <div id="schedule-list"></div>
       </section>
 
-      <!-- COL 2: KITCHEN & GROCERIES (19%) -->
+      <!-- COL 2: KITCHEN & GROCERIES (26%) -->
       <section class="col">
         <div class="col-header">
           <h2 class="col-title">Kitchen &amp; Groceries</h2>
@@ -663,7 +666,7 @@
         <div id="grocery-list"></div>
       </section>
 
-      <!-- COL 3: GARAGE & HOME (17%) -->
+      <!-- COL 3: GARAGE & HOME (20%) -->
       <section class="col">
         <div class="col-header">
           <h2 class="col-title">Garage &amp; Home</h2>
@@ -671,7 +674,7 @@
         <div id="upkeep-list"></div>
       </section>
 
-      <!-- COL 4: OMAHA 4-DAY & COUNTDOWNS (16%) -->
+      <!-- COL 4: OMAHA 4-DAY & COUNTDOWNS (18%) -->
       <section class="col">
         <div class="col-header">
           <h2 class="col-title"><a id="weather-heading-link" class="col-title-link" href="https://forecast.weather.gov/MapClick.php?lat=41.2565&lon=-95.9345" target="_blank" rel="noopener">Omaha 4-Day</a></h2>
