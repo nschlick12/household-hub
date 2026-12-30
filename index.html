@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Household Hub — Omaha, NE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F5F2EB;
+      --bg-surface: #ECE7DC;
+      --bg-elevated: #FCFBF8;
+      --ink-primary: #1F2328;
+      --ink-muted: #5A626A;
+      --ink-subtle: #838B93;
+      --hairline: rgba(31, 35, 40, 0.12);
+      --hairline-strong: rgba(31, 35, 40, 0.24);
+      --accent-navy: #2B4257;
+      --accent-sage: #4E7260;
+      --accent-amber: #B98121;
+      --accent-clay: #A94B3A;
+      --font-serif: 'Newsreader', Georgia, serif;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    body.dark {
+      --bg-canvas: #14171A;
+      --bg-surface: #1B2024;
+      --bg-elevated: #1E2429;
+      --ink-primary: #E9ECEF;
+      --ink-muted: #A4B0BA;
+      --ink-subtle: #78848E;
+      --hairline: rgba(233, 236, 239, 0.12);
+      --hairline-strong: rgba(233, 236, 239, 0.26);
+      --accent-navy: #7BA3C7;
+      --accent-sage: #7FB098;
+      --accent-amber: #E0A948;
+      --accent-clay: #DC7B6A;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      height: 100vh;
+      width: 100%;
+    }
+
+    /* =========================================================
+       MASTHEAD
+       ========================================================= */
+    header.masthead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 22px;
+      border-bottom: 1px solid var(--hairline-strong);
+      background: var(--bg-canvas);
+    }
+    .masthead-left {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      min-width: 0;
+    }
+    .masthead-date {
+      font-family: var(--font-serif);
+      font-size: clamp(24px, 2.5vw, 34px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .masthead-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--ink-subtle);
+      white-space: nowrap;
+    }
+    .masthead-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .masthead-clock {
+      font-family: var(--font-mono);
+      font-size: clamp(18px, 1.8vw, 24px);
+      font-weight: 600;
+      color: var(--accent-navy);
+      padding: 6px 14px;
+      border: 1px solid var(--hairline);
+      background: var(--bg-elevated);
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .weather-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border: 1px solid var(--hairline);
+      background: var(--bg-elevated);
+      border-radius: 4px;
+      font-size: 14px;
+      white-space: nowrap;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .weather-pill:hover {
+      background: var(--bg-surface);
+      border-color: var(--hairline-strong);
+    }
+    .weather-pill .temp {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: clamp(17px, 1.6vw, 22px);
+      color: var(--ink-primary);
+    }
+    .weather-pill .meta {
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 38px;
+      width: 38px;
+      border: 1px solid var(--hairline);
+      background: var(--bg-elevated);
+      color: var(--ink-primary);
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .icon-btn:hover { background: var(--bg-surface); }
+
+    /* =========================================================
+       MAIN 4-COLUMN ARCHITECTURAL GRID (48% / 19% / 17% / 16%)
+       ========================================================= */
+    main.board {
+      display: grid;
+      grid-template-columns: 48fr 19fr 17fr 16fr;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+    section.col {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+      padding: 16px 18px;
+      border-right: 1px solid var(--hairline);
+      overflow-y: auto;
+    }
+    section.col:last-child { border-right: none; }
+
+    .col-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--hairline-strong);
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+    .col-title {
+      font-family: var(--font-serif);
+      font-size: clamp(20px, 1.6vw, 25px);
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+    .col-title-link { color: inherit; text-decoration: none; }
+    .col-title-link:hover { color: var(--accent-navy); text-decoration: underline; }
+
+    .col-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .status-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 7px;
+      border-radius: 3px;
+      border: 1px solid var(--hairline);
+      color: var(--ink-muted);
+      background: var(--bg-surface);
+      white-space: nowrap;
+    }
+    .status-badge.synced {
+      color: var(--accent-sage);
+      border-color: rgba(78, 114, 96, 0.35);
+      background: rgba(78, 114, 96, 0.1);
+    }
+    .col-action {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 5px 9px;
+      border-radius: 3px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--bg-elevated);
+      color: var(--ink-primary);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .col-action:hover { background: var(--bg-surface); }
+
+    /* FILTER CHIPS */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent-navy);
+      color: #fff;
+      border-color: var(--accent-navy);
+    }
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* SCHEDULE (COL 1) */
+    .day-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: clamp(13px, 1.05vw, 15px);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      padding: 14px 0 7px;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 4px;
+    }
+    .event-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 98px 11px 1fr;
+      align-items: start;
+      gap: 12px;
+      padding: 13px 6px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--hairline);
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .event-row:hover { background: var(--bg-surface); }
+    .event-row.done { opacity: 0.45; text-decoration: line-through; }
+    .event-row .dot { width: 10px; height: 10px; margin-top: 7px; }
+    .event-time {
+      font-family: var(--font-mono);
+      font-size: clamp(14px, 1.15vw, 17px);
+      font-weight: 700;
+      color: var(--ink-muted);
+      padding-top: 1px;
+    }
+    .event-title {
+      font-size: clamp(18px, 1.45vw, 22px);
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.25;
+    }
+    .event-meta {
+      font-size: clamp(13px, 1vw, 15px);
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* KITCHEN & GROCERIES (COL 2) */
+    .dinner-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--hairline);
+      border-radius: 4px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .dinner-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      margin-bottom: 4px;
+    }
+    .dinner-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      outline: none;
+    }
+    .grocery-form {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .grocery-form input {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 10px;
+      border: 1px solid var(--hairline-strong);
+      border-radius: 4px;
+      background: var(--bg-elevated);
+      color: var(--ink-primary);
+      font-size: 14px;
+      outline: none;
+    }
+    .grocery-form button {
+      padding: 7px 12px;
+      border: none;
+      border-radius: 4px;
+      background: var(--accent-navy);
+      color: #fff;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .quick-adds {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .quick-adds button {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: var(--bg-surface);
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+    .grocery-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 4px;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 15px;
+    }
+    .grocery-item label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .grocery-item.done span { text-decoration: line-through; color: var(--ink-subtle); }
+    .grocery-del {
+      border: none;
+      background: transparent;
+      color: var(--ink-subtle);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 2px 5px;
+    }
+
+    /* UPKEEP (COL 3) */
+    .upkeep-card {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .upkeep-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .upkeep-name { font-size: 15px; font-weight: 600; color: var(--ink-primary); }
+    .upkeep-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+    .upkeep-badge.ok { background: rgba(78,114,96,0.14); color: var(--accent-sage); }
+    .upkeep-badge.warn { background: rgba(185,129,33,0.16); color: var(--accent-amber); }
+    .upkeep-badge.urgent { background: rgba(169,75,58,0.15); color: var(--accent-clay); }
+    .upkeep-meta { font-size: 12px; color: var(--ink-muted); margin: 3px 0 6px; }
+    .meter {
+      height: 5px;
+      width: 100%;
+      background: var(--bg-surface);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .meter-fill { height: 100%; border-radius: 999px; }
+    .meter-fill.ok { background: var(--accent-sage); }
+    .meter-fill.warn { background: var(--accent-amber); }
+    .meter-fill.urgent { background: var(--accent-clay); }
+
+    /* OMAHA 4-DAY & COUNTDOWNS (COL 4) */
+    .forecast-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--hairline);
+      border-radius: 4px;
+      margin-bottom: 18px;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+    }
+    .forecast-strip:hover { background: var(--bg-surface); border-color: var(--hairline-strong); }
+    .fc-row {
+      display: grid;
+      grid-template-columns: 36px 20px 1fr 58px;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .fc-day { font-family: var(--font-mono); font-weight: 700; color: var(--ink-muted); font-size: 12px; }
+    .fc-bar-wrap { position: relative; height: 5px; background: var(--bg-surface); border-radius: 999px; }
+    .fc-bar { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, var(--accent-navy), var(--accent-amber)); }
+    .fc-temps { font-family: var(--font-mono); font-size: 12px; text-align: right; color: var(--ink-muted); white-space: nowrap; }
+    .fc-temps strong { color: var(--ink-primary); }
+
+    .countdown-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .cd-label { font-size: 14px; font-weight: 500; color: var(--ink-primary); line-height: 1.25; }
+    .cd-days {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent-navy);
+      white-space: nowrap;
+    }
+    .cd-days small { font-size: 11px; font-weight: 500; color: var(--ink-subtle); margin-left: 2px; }
+
+    /* TOAST & MODAL */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--ink-primary);
+      color: var(--bg-canvas);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 4px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 50;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 40;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 380px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 6px;
+      padding: 18px;
+    }
+    .modal h3 { font-family: var(--font-serif); font-size: 20px; margin-bottom: 12px; }
+    .modal label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-muted); margin-bottom: 4px; }
+    .modal input {
+      width: 100%;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      border: 1px solid var(--hairline-strong);
+      border-radius: 4px;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-size: 14px;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+    /* RESPONSIVE */
+    @media (max-width: 1024px) {
+      html, body { overflow-y: auto; height: auto; }
+      .app-shell { height: auto; min-height: 100vh; }
+      main.board { grid-template-columns: 1fr 1fr; overflow: visible; }
+      section.col { border-bottom: 1px solid var(--hairline); }
+    }
+    @media (max-width: 680px) {
+      header.masthead { flex-wrap: wrap; padding: 10px 14px; }
+      main.board { grid-template-columns: 1fr; }
+      section.col { border-right: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <div class="masthead-left">
+        <div id="live-date" class="masthead-date">Wednesday, Dec 30</div>
+        <div class="masthead-kicker">Household Hub &bull; Omaha, NE</div>
+      </div>
+      <div class="masthead-right">
+        <div id="live-clock" class="masthead-clock">08:24 AM</div>
+        <a id="weather-pill-link" class="weather-pill" href="https://forecast.weather.gov/MapClick.php?lat=41.2565&lon=-95.9345" target="_blank" rel="noopener" title="Open Omaha, NE Weather">
+          <span id="live-temp" class="temp">36°</span>
+          <span id="live-weather-meta" class="meta">OMA</span>
+        </a>
+        <button class="icon-btn" onclick="toggleDarkMode()" title="Toggle Dark Mode" id="theme-btn" aria-label="Toggle Dark Mode">◐</button>
+      </div>
+    </header>
+
+    <!-- 4-COLUMN ARCHITECTURAL BOARD -->
+    <main class="board">
+      <!-- COL 1: SCHEDULE (48%) -->
+      <section class="col">
+        <div class="col-header">
+          <h2 class="col-title">Next 7 Days</h2>
+          <div class="col-actions">
+            <span id="gcal-status" class="status-badge">Demo Data</span>
+            <button id="gcal-auth-btn" class="col-action" onclick="syncFromHub(true)">Sync Hub</button>
+          </div>
+        </div>
+        <div class="filter-bar" id="member-filters">
+          <button class="chip active" onclick="setFilter('All')">All</button>
+          <button class="chip" onclick="setFilter('Nick')"><span class="dot" style="background:#2B4257"></span>Nick</button>
+          <button class="chip" onclick="setFilter('Julie')"><span class="dot" style="background:#4E7260"></span>Julie</button>
+          <button class="chip" onclick="setFilter('Emma')"><span class="dot" style="background:#B98121"></span>Emma</button>
+          <button class="chip" onclick="setFilter('Lily')"><span class="dot" style="background:#A94B3A"></span>Lily</button>
+        </div>
+        <div id="schedule-list"></div>
+      </section>
+
+      <!-- COL 2: KITCHEN & GROCERIES (19%) -->
+      <section class="col">
+        <div class="col-header">
+          <h2 class="col-title">Kitchen &amp; Groceries</h2>
+          <button class="col-action" onclick="clearDoneGroceries()">Clear done</button>
+        </div>
+        <div class="dinner-box">
+          <div class="dinner-label">Tonight's Dinner</div>
+          <input id="dinner-input" class="dinner-input" type="text" value="TBD" onblur="saveDinner(this.value)" onkeydown="if(event.key==='Enter'){this.blur();}" />
+        </div>
+        <form class="grocery-form" onsubmit="addGrocery(event)">
+          <input id="grocery-input" type="text" placeholder="Add grocery item..." />
+          <button type="submit">Add</button>
+        </form>
+        <div class="quick-adds">
+          <button type="button" onclick="quickAdd('Milk')">+ Milk</button>
+          <button type="button" onclick="quickAdd('Eggs')">+ Eggs</button>
+          <button type="button" onclick="quickAdd('Bread')">+ Bread</button>
+          <button type="button" onclick="quickAdd('Apples')">+ Apples</button>
+        </div>
+        <div id="grocery-list"></div>
+      </section>
+
+      <!-- COL 3: GARAGE & HOME (17%) -->
+      <section class="col">
+        <div class="col-header">
+          <h2 class="col-title">Garage &amp; Home</h2>
+          <span class="status-badge">Sheet</span>
+        </div>
+        <div id="upkeep-list"></div>
+      </section>
+
+      <!-- COL 4: OMAHA 4-DAY & COUNTDOWNS (16%) -->
+      <section class="col">
+        <div class="col-header">
+          <h2 class="col-title"><a id="weather-heading-link" class="col-title-link" href="https://forecast.weather.gov/MapClick.php?lat=41.2565&lon=-95.9345" target="_blank" rel="noopener">Omaha 4-Day</a></h2>
+          <span style="font-family:var(--font-mono);font-size:10px;color:var(--ink-subtle);">OMA</span>
+        </div>
+        <a id="forecast-card-link" class="forecast-strip" href="https://forecast.weather.gov/MapClick.php?lat=41.2565&lon=-95.9345" target="_blank" rel="noopener" title="Open full weather forecast">
+          <div class="fc-row">
+            <span class="fc-day">WED</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C48F2D" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2"/></svg>
+            <div class="fc-bar-wrap"><div class="fc-bar" style="left:18%;right:22%"></div></div>
+            <span class="fc-temps">19° <strong>36°</strong></span>
+          </div>
+          <div class="fc-row">
+            <span class="fc-day">THU</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5A748A" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+            <div class="fc-bar-wrap"><div class="fc-bar" style="left:25%;right:15%"></div></div>
+            <span class="fc-temps">22° <strong>39°</strong></span>
+          </div>
+          <div class="fc-row">
+            <span class="fc-day">FRI</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6E8578" stroke-width="2"><path d="M20 17.58A5 5 0 0 0 18 8h-1.26A8 8 0 1 0 4 16.25"/><path d="M8 16h.01M12 18h.01M16 16h.01"/></svg>
+            <div class="fc-bar-wrap"><div class="fc-bar" style="left:10%;right:38%"></div></div>
+            <span class="fc-temps">16° <strong>30°</strong></span>
+          </div>
+          <div class="fc-row">
+            <span class="fc-day">SAT</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C48F2D" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2"/></svg>
+            <div class="fc-bar-wrap"><div class="fc-bar" style="left:14%;right:28%"></div></div>
+            <span class="fc-temps">18° <strong>34°</strong></span>
+          </div>
+        </a>
+
+        <div class="col-header">
+          <h2 class="col-title">Countdowns</h2>
+          <button class="col-action" onclick="openModal('countdown-modal')">+ Add</button>
+        </div>
+        <div id="countdown-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ADD COUNTDOWN MODAL -->
+  <div id="countdown-modal" class="modal-backdrop" onclick="if(event.target===this)closeModal('countdown-modal')">
+    <div class="modal">
+      <h3>Add Countdown</h3>
+      <form onsubmit="submitCountdown(event)">
+        <label for="cd-label">Event Label</label>
+        <input id="cd-label" type="text" required placeholder="e.g., Spring Break" />
+        <label for="cd-date">Target Date</label>
+        <input id="cd-date" type="date" required />
+        <div class="modal-actions">
+          <button type="button" class="col-action" onclick="closeModal('countdown-modal')">Cancel</button>
+          <button type="submit" class="col-action" style="background:var(--accent-navy);color:#fff;border-color:var(--accent-navy);">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    // =========================================================
+    // CONFIGURATION
+    // =========================================================
+    const CONFIG = {
+      // 2-Way Google Sheets + Calendar Apps Script Backend
+      API_URL: 'https://script.google.com/macros/s/AKfycbx7oAjK32P3dCptjXQp_vowvTDwV0U-rLLhwW1_Zuxp61LXzq02U6eyZgT0oTsPKpK0/exec',
+      API_KEY: 'PLEASE_DONT_GUESS_MY_PASSWORD', // Replace with your exact API_KEY from household_hub_backend.gs
+      POLL_INTERVAL_MS: 60000,
+      WEATHER_URL: 'https://forecast.weather.gov/MapClick.php?lat=41.2565&lon=-95.9345'
+    };
+
+    const MEMBER_COLORS = {
+      Nick: '#2B4257',
+      Julie: '#4E7260',
+      Emma: '#B98121',
+      Lily: '#A94B3A'
+    };
+
+    const STORAGE_KEY = 'household_hub_state_v2';
+
+    const DEFAULT_STATE = {
+      filter: 'All',
+      dark: false,
+      dinner: 'Homemade Chili & Cornbread',
+      events: [
+        { id: 'e1', day: 0, time: '9:00 AM', title: 'Dental Checkup', member: 'Julie', note: 'West Omaha Dental', done: false },
+        { id: 'e2', day: 0, time: '5:30 PM', title: 'Soccer Practice', member: 'Emma', note: 'Field 4', done: false },
+        { id: 'e3', day: 1, time: 'All Day', title: 'New Year\'s Eve Plans', member: 'Nick', note: 'Home with family', done: false },
+        { id: 'e4', day: 2, time: '11:00 AM', title: 'Brunch at Mom\'s', member: 'Lily', note: 'Bring fruit salad', done: false },
+        { id: 'e5', day: 4, time: '6:00 PM', title: 'School Band Concert', member: 'Emma', note: 'Auditorium', done: false },
+        { id: 'e6', day: 6, time: '7:00 AM', title: 'Trash & Recycling Out', member: 'Nick', note: 'Curbside', done: false }
+      ],
+      groceries: [
+        { id: 'g1', text: 'Whole Milk (1 gal)', done: false },
+        { id: 'g2', text: 'Free-Range Eggs (18 ct)', done: false },
+        { id: 'g3', text: 'Whole Bean Coffee', done: false },
+        { id: 'g4', text: 'Sourdough Flour', done: true },
+        { id: 'g5', text: 'Bananas & Honeycrisp Apples', done: false },
+        { id: 'g6', text: 'Crushed Tomatoes (Chili)', done: false }
+      ],
+      upkeep: [
+        { id: 'u1', name: "'16 Audi A4", task: 'Oil & Filter', detail: '4,300 / 5,000 mi', status: 'Due Soon', tone: 'urgent', pct: 86 },
+        { id: 'u2', name: "'17 GMC Acadia", task: 'Tire Rotation', detail: '3,600 / 7,500 mi', status: 'OK', tone: 'ok', pct: 48 },
+        { id: 'u3', name: "'11 Mazda 6", task: 'Inspection', detail: 'Due Aug 2027', status: 'Caution', tone: 'warn', pct: 82 },
+        { id: 'u4', name: "'12 Ford Escape", task: 'Battery & Coolant', detail: 'Checked Nov 2026', status: 'OK', tone: 'ok', pct: 35 },
+        { id: 'u5', name: 'HVAC Filter', task: 'Every 2 Months', detail: 'Needs replacing', status: 'Replace', tone: 'urgent', pct: 100 },
+        { id: 'u7', name: 'Water Softener', task: 'Salt Refill', detail: 'Needs added', status: 'Refill', tone: 'urgent', pct: 100 },
+        { id: 'u6', name: 'Trash & Recycling', task: 'Every Tue', detail: 'Next recyc 1/5/27', status: 'Weekly Tue', tone: 'warn', pct: 50 }
+      ],
+      countdowns: [
+        { id: 'c_lily', label: "Lily's Birthday (DOB 1/10)", date: '2027-01-10' },
+        { id: 'c_julie', label: "Julie's Birthday (DOB 3/17)", date: '2027-03-17' },
+        { id: 'c_nick', label: "Nick's Birthday (DOB 7/16)", date: '2027-07-16' },
+        { id: 'c_emma', label: "Emma's Birthday (DOB 7/16)", date: '2027-07-16' }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        return Object.assign({}, DEFAULT_STATE, JSON.parse(raw));
+      } catch (err) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        // Ignore storage quota errors in sandboxed iframes
+      }
+    }
+
+    // =========================================================
+    // UTILITIES
+    // =========================================================
+    let toastTimer;
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('open');
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    }
+
+    function toggleDarkMode() {
+      state.dark = !state.dark;
+      document.body.classList.toggle('dark', state.dark);
+      saveState();
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const clockEl = document.getElementById('live-clock');
+      const dateEl = document.getElementById('live-date');
+      if (clockEl) {
+        clockEl.textContent = new Intl.DateTimeFormat('en-US', {
+          hour: '2-digit', minute: '2-digit'
+        }).format(now);
+      }
+      if (dateEl) {
+        dateEl.textContent = new Intl.DateTimeFormat('en-US', {
+          weekday: 'long', month: 'short', day: 'numeric'
+        }).format(now);
+      }
+    }
+
+    async function fetchLiveWeather() {
+      try {
+        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=41.2565&longitude=-95.9345&current_weather=true&temperature_unit=fahrenheit');
+        if (!res.ok) return;
+        const data = await res.json();
+        const t = Math.round(data?.current_weather?.temperature);
+        if (!Number.isNaN(t)) {
+          const el = document.getElementById('live-temp');
+          if (el) el.textContent = `${t}°`;
+        }
+      } catch (err) {
+        // Keep default fallback temp if blocked
+      }
+    }
+
+    // =========================================================
+    // GOOGLE SHEETS & CALENDAR 2-WAY HUB SYNC
+    // =========================================================
+    function isHubApiReady() {
+      return (
+        typeof CONFIG.API_URL === 'string' &&
+        CONFIG.API_URL.startsWith('https://') &&
+        typeof CONFIG.API_KEY === 'string' &&
+        CONFIG.API_KEY.trim() !== '' &&
+        CONFIG.API_KEY !== 'YOUR_LONG_RANDOM_SECRET'
+      );
+    }
+
+    function normalizeCountdownDate(val) {
+      if (!val) return '';
+      const s = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      // Handle truncated Sheet strings like "Sun Jan 10" (missing year)
+      let parsed = new Date(s);
+      if (Number.isNaN(parsed.getTime())) return '';
+      if (parsed.getFullYear() < 2020) {
+        const now = new Date();
+        parsed.setFullYear(now.getFullYear());
+        if (parsed < new Date(now.getFullYear(), now.getMonth(), now.getDate())) {
+          parsed.setFullYear(now.getFullYear() + 1);
+        }
+      }
+      const y = parsed.getFullYear();
+      const m = String(parsed.getMonth() + 1).padStart(2, '0');
+      const d = String(parsed.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    async function syncFromHub(showToast = false) {
+      const btn = document.getElementById('gcal-auth-btn');
+      const badge = document.getElementById('gcal-status');
+      if (!isHubApiReady()) {
+        if (showToast) toast('Set your API_KEY in CONFIG before syncing');
+        return;
+      }
+      if (btn) btn.textContent = 'Syncing...';
+      try {
+        const url = `${CONFIG.API_URL}?key=${encodeURIComponent(CONFIG.API_KEY)}`;
+        const res = await fetch(url, { redirect: 'follow' });
+        const data = await res.json();
+        if (!data || !data.ok) {
+          if (showToast) toast(data?.error || 'Hub sync failed');
+          return;
+        }
+        if (typeof data.dinner === 'string') state.dinner = data.dinner;
+        if (Array.isArray(data.groceries)) state.groceries = data.groceries;
+        if (Array.isArray(data.upkeep)) state.upkeep = data.upkeep;
+        if (Array.isArray(data.countdowns) && data.countdowns.length) {
+          const normalized = data.countdowns
+            .map(c => ({ id: c.id, label: c.label, date: normalizeCountdownDate(c.date) }))
+            .filter(c => c.date);
+          if (normalized.length) state.countdowns = normalized;
+        }
+        if (Array.isArray(data.events)) state.events = data.events;
+        if (badge) {
+          badge.textContent = 'Hub Synced';
+          badge.classList.add('synced');
+        }
+        saveState();
+        renderAll();
+        if (showToast) toast('Synced with Household Hub Sheet');
+      } catch (err) {
+        if (showToast) toast('Sync blocked or offline');
+      } finally {
+        if (btn) btn.textContent = 'Sync Hub';
+      }
+    }
+
+    async function postToHub(payload) {
+      if (!isHubApiReady()) return;
+      try {
+        await fetch(CONFIG.API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(Object.assign({}, payload, { key: CONFIG.API_KEY }))
+        });
+      } catch (err) {
+        toast('Could not save to Sheet');
+      }
+    }
+
+    // =========================================================
+    // RENDERERS
+    // =========================================================
+    function setFilter(member) {
+      state.filter = member;
+      document.querySelectorAll('#member-filters .chip').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent.trim() === member);
+      });
+      renderSchedule();
+    }
+
+    function toggleEvent(id) {
+      const ev = state.events.find(e => e.id === id);
+      if (!ev) return;
+      ev.done = !ev.done;
+      saveState();
+      renderSchedule();
+    }
+
+    function renderSchedule() {
+      const el = document.getElementById('schedule-list');
+      if (!el) return;
+      const items = state.filter === 'All'
+        ? state.events
+        : state.events.filter(e => e.member === state.filter);
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const days = Array.from({ length: 7 }, (_, idx) => {
+        const dt = new Date(today.getFullYear(), today.getMonth(), today.getDate() + idx);
+        const dayStr = new Intl.DateTimeFormat('en-US', {
+          weekday: 'short', month: 'short', day: 'numeric'
+        }).format(dt);
+        const prefix = idx === 0 ? 'Today — ' : idx === 1 ? 'Tomorrow — ' : '';
+        return { idx, name: prefix + dayStr };
+      });
+
+      el.innerHTML = days.map(d => {
+        const list = items.filter(e => Number(e.day) === d.idx);
+        const rows = list.length
+          ? list.map(ev => `
+              <button class="event-row ${ev.done ? 'done' : ''}" onclick="toggleEvent('${ev.id}')">
+                <span class="event-time">${ev.time}</span>
+                <span class="dot" style="background:${MEMBER_COLORS[ev.member] || '#2B4257'}"></span>
+                <div style="min-width:0">
+                  <div class="event-title">${ev.title}</div>
+                  <div class="event-meta">${ev.note || ''}</div>
+                </div>
+              </button>
+            `).join('')
+          : `<div style="font-size:13px;color:var(--ink-subtle);padding:6px 4px;">No events</div>`;
+        return `<div class="day-label"><span>${d.name}</span><span>${list.length}</span></div>${rows}`;
+      }).join('');
+    }
+
+    function saveDinner(val) {
+      state.dinner = val.trim() || 'TBD';
+      saveState();
+      postToHub({ action: 'setDinner', dinner: state.dinner });
+      toast('Dinner plan updated');
+    }
+
+    function addGrocery(e) {
+      e.preventDefault();
+      const inp = document.getElementById('grocery-input');
+      const v = inp.value.trim();
+      if (!v) return;
+      const id = 'g_' + Date.now();
+      state.groceries.unshift({ id, text: v, done: false });
+      inp.value = '';
+      saveState();
+      renderGroceries();
+      postToHub({ action: 'addGrocery', id, text: v });
+    }
+
+    function quickAdd(name) {
+      const id = 'g_' + Date.now();
+      state.groceries.unshift({ id, text: name, done: false });
+      saveState();
+      renderGroceries();
+      postToHub({ action: 'addGrocery', id, text: name });
+      toast(`Added ${name}`);
+    }
+
+    function toggleGrocery(id) {
+      const item = state.groceries.find(g => g.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      saveState();
+      renderGroceries();
+      postToHub({ action: 'toggleGrocery', id, done: item.done });
+    }
+
+    function deleteGrocery(id) {
+      state.groceries = state.groceries.filter(g => g.id !== id);
+      saveState();
+      renderGroceries();
+      postToHub({ action: 'deleteGrocery', id });
+    }
+
+    function clearDoneGroceries() {
+      state.groceries = state.groceries.filter(g => !g.done);
+      saveState();
+      renderGroceries();
+      postToHub({ action: 'clearDoneGroceries' });
+      toast('Cleared completed items');
+    }
+
+    function renderGroceries() {
+      const dInp = document.getElementById('dinner-input');
+      if (dInp && document.activeElement !== dInp) dInp.value = state.dinner || 'TBD';
+      const el = document.getElementById('grocery-list');
+      if (!el) return;
+      el.innerHTML = state.groceries.map(g => `
+        <div class="grocery-item ${g.done ? 'done' : ''}">
+          <label>
+            <input type="checkbox" ${g.done ? 'checked' : ''} onchange="toggleGrocery('${g.id}')" />
+            <span>${g.text}</span>
+          </label>
+          <button class="grocery-del" onclick="deleteGrocery('${g.id}')" aria-label="Delete item">&times;</button>
+        </div>
+      `).join('');
+    }
+
+    function renderUpkeep() {
+      const el = document.getElementById('upkeep-list');
+      if (!el) return;
+      el.innerHTML = state.upkeep.map(u => {
+        const tone = u.tone || 'ok';
+        const pct = Math.max(0, Math.min(100, Number(u.pct) || 0));
+        return `
+          <div class="upkeep-card">
+            <div class="upkeep-top">
+              <span class="upkeep-name">${u.name}</span>
+              <span class="upkeep-badge ${tone}">${u.status}</span>
+            </div>
+            <div class="upkeep-meta">${u.task} &bull; ${u.detail}</div>
+            <div class="meter"><div class="meter-fill ${tone}" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function parseLocalDate(str) {
+      if (!str) return null;
+      const m = String(str).match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      const d = new Date(str);
+      return Number.isNaN(d.getTime()) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+
+    function submitCountdown(e) {
+      e.preventDefault();
+      const id = 'c_' + Date.now();
+      const label = document.getElementById('cd-label').value.trim();
+      const date = document.getElementById('cd-date').value;
+      state.countdowns.push({ id, label, date });
+      saveState();
+      renderCountdowns();
+      postToHub({ action: 'addCountdown', id, label, date });
+      e.target.reset();
+      closeModal('countdown-modal');
+      toast('Countdown added');
+    }
+
+    function renderCountdowns() {
+      const el = document.getElementById('countdown-list');
+      if (!el) return;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      el.innerHTML = state.countdowns.map(c => {
+        const target = parseLocalDate(c.date);
+        const days = target ? Math.max(0, Math.ceil((target - today) / 86400000)) : 0;
+        return `
+          <div class="countdown-row">
+            <span class="cd-label">${c.label}</span>
+            <span class="cd-days">${days}<small>d</small></span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderSchedule();
+      renderGroceries();
+      renderUpkeep();
+      renderCountdowns();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.body.classList.toggle('dark', !!state.dark);
+      ['weather-pill-link', 'weather-heading-link', 'forecast-card-link'].forEach(elId => {
+        const el = document.getElementById(elId);
+        if (el && CONFIG.WEATHER_URL) el.href = CONFIG.WEATHER_URL;
+      });
+      updateClock();
+      setInterval(updateClock, 10000);
+      fetchLiveWeather();
+      setInterval(fetchLiveWeather, 600000);
+      renderAll();
+      if (isHubApiReady()) syncFromHub(false);
+      setInterval(() => {
+        if (isHubApiReady()) syncFromHub(false);
+      }, CONFIG.POLL_INTERVAL_MS);
+    });
+  </script>
+</body>
+</html>
