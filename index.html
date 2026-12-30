@@ -627,7 +627,7 @@
           <h2 class="col-title">Next 7 Days</h2>
           <div class="col-actions">
             <span id="gcal-status" class="status-badge">Demo Data</span>
-            <button id="gcal-auth-btn" class="col-action" onclick="syncFromHub(true)">Sync Hub</button>
+            <button id="gcal-auth-btn" class="col-action" onclick="(true)">Sync Hub</button>
           </div>
         </div>
         <div class="filter-bar" id="member-filters">
@@ -973,12 +973,28 @@
             .filter(c => c.date);
           if (normalized.length) state.countdowns = normalized;
         }
+        //if (Array.isArray(data.events)) {
+        //  const doneMap = new Map((state.events || []).map(e => [e.id, !!e.done]));
+        //  state.events = data.events.map(ev => Object.assign({}, ev, {
+        //    day: Number(ev.day),
+         //   done: doneMap.get(ev.id) || !!ev.done
+        //  }));
+       // }
         if (Array.isArray(data.events)) {
-          const doneMap = new Map((state.events || []).map(e => [e.id, !!e.done]));
-          state.events = data.events.map(ev => Object.assign({}, ev, {
-            day: Number(ev.day),
-            done: doneMap.get(ev.id) || !!ev.done
+          const doneIds = new Set(state.events.filter(e => e.done).map(e => String(e.id)));
+          state.events = data.events.map(e => Object.assign({}, e, {
+            day: Number(e.day) || 0,
+            done: doneIds.has(String(e.id)) || !!e.done
           }));
+          const dinnerEvent = state.events.find(e =>
+            e.day === 0 && /^tonight'?s\s+dinner\b/i.test(String(e.title || '').trim())
+          );
+          if (dinnerEvent) {
+            const parsedDinner = String(dinnerEvent.title)
+              .replace(/^tonight'?s\s+dinner\s*[:\-–—]?\s*/i, '')
+              .trim();
+            if (parsedDinner) state.dinner = parsedDinner;
+          }
         }
         if (badge) {
           badge.textContent = 'Hub Synced';
