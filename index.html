@@ -415,17 +415,9 @@
 
     /* UPKEEP (COL 3) */
     .upkeep-card {
-      width: 100%;
-      text-align: left;
-      background: transparent;
-      border: none;
-      padding: 10px 6px;
+      padding: 10px 0;
       border-bottom: 1px solid var(--hairline);
-      cursor: pointer;
-      border-radius: 4px;
-      transition: background 0.12s, opacity 0.12s;
     }
-    .upkeep-card:hover { background: var(--bg-surface); }
     .upkeep-top {
       display: flex;
       justify-content: space-between;
@@ -453,7 +445,7 @@
       border-radius: 999px;
       overflow: hidden;
     }
-    .meter-fill { height: 100%; border-radius: 999px; transition: width 0.2s, background 0.2s; }
+    .meter-fill { height: 100%; border-radius: 999px; }
     .meter-fill.ok { background: var(--accent-sage); }
     .meter-fill.warn { background: var(--accent-amber); }
     .meter-fill.urgent { background: var(--accent-clay); }
@@ -636,6 +628,7 @@
       <section class="col">
         <div class="col-header">
           <h2 class="col-title">Garage &amp; Home</h2>
+          <span class="status-badge">Sheet</span>
         </div>
         <div id="upkeep-list"></div>
       </section>
@@ -707,7 +700,7 @@
     // =========================================================
     const CONFIG = {
       // 2-Way Google Sheets + Calendar Apps Script Backend
-      API_URL: 'https://script.google.com/macros/s/AKfycbx7oAjK32P3dCptjXQp_vowvTDwV0U-rLLhwW1_Zuxp61LXzq02U6eyZgT0oTsPKpK0/exec',
+      API_URL: 'https://script.google.com/macros/s/AKfycbzTja9HWSVPO3LPIwqX9oUfDxFeB77ainzAEjTahVJJWTzS5lAXAjU7j1TlehqD6_E4/exec',
       API_KEY: 'PLEASE_DONT_GUESS_MY_PASSWORD', // Replace with your exact API_KEY from household_hub_backend.gs
       POLL_INTERVAL_MS: 60000,
       WEATHER_URL: 'https://forecast.weather.gov/MapClick.php?lat=41.2565&lon=-95.9345'
@@ -1049,32 +1042,6 @@
       `).join('');
     }
 
-    function markUpkeepDone(id) {
-      const item = state.upkeep.find(u => u.id === id);
-      if (!item) return;
-      const todayLabel = new Intl.DateTimeFormat('en-US', {
-        month: 'short', day: 'numeric', year: 'numeric'
-      }).format(new Date());
-      item.status = 'Logged';
-      item.tone = 'ok';
-      item.pct = 12;
-      item.detail = `Done ${todayLabel}`;
-      item.saltAutoAdded = false;
-      saveState();
-      renderUpkeep();
-      postToHub({
-        action: 'updateUpkeep',
-        id: item.id,
-        status: item.status,
-        tone: item.tone,
-        pct: item.pct,
-        detail: item.detail,
-        nextDueDate: item.nextDueDate || '',
-        saltAutoAdded: false
-      });
-      toast(`${item.name} marked done`);
-    }
-
     function renderUpkeep() {
       const el = document.getElementById('upkeep-list');
       if (!el) return;
@@ -1082,14 +1049,14 @@
         const tone = u.tone || 'ok';
         const pct = Math.max(0, Math.min(100, Number(u.pct) || 0));
         return `
-          <button type="button" class="upkeep-card" onclick="markUpkeepDone('${u.id}')" title="Tap to mark done">
+          <div class="upkeep-card">
             <div class="upkeep-top">
               <span class="upkeep-name">${u.name}</span>
               <span class="upkeep-badge ${tone}">${u.status}</span>
             </div>
             <div class="upkeep-meta">${u.task} &bull; ${u.detail}</div>
             <div class="meter"><div class="meter-fill ${tone}" style="width:${pct}%"></div></div>
-          </button>
+          </div>
         `;
       }).join('');
     }
