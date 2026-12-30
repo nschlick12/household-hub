@@ -987,14 +987,16 @@
           const doneIds = new Set(state.events.filter(e => e.done).map(e => String(e.id)));
           state.events = data.events.map(e => Object.assign({}, e, {
             day: Number(e.day) || 0,
-            done: doneIds.has(String(e.id)) || !!e.done
+            done: Boolean(e.done) || doneIds.has(String(e.id))
           }));
-          const dinnerEvent = state.events.find(e =>
-            e.day === 0 && /^tonight'?s\s+dinner\b/i.test(String(e.title || '').trim())
-          );
+          const dinnerEvent = state.events.find(e => {
+            if (Number(e.day) !== 0) return false;
+            const t = String(e.title || '').trim();
+            return /^(tonight['’]?s\s+dinner|dinner\s*[:\-–—])/i.test(t);
+          });
           if (dinnerEvent) {
             const parsedDinner = String(dinnerEvent.title)
-              .replace(/^tonight'?s\s+dinner\s*[:\-–—]?\s*/i, '')
+              .replace(/^(tonight['’]?s\s+dinner|dinner)\s*[:\-–—]?\s*/i, '')
               .trim();
             if (parsedDinner) state.dinner = parsedDinner;
           }
