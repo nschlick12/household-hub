@@ -856,7 +856,13 @@
 
     async function fetchLiveWeather() {
       try {
-        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=41.2565&longitude=-95.9345&current_weather=true&temperature_unit=fahrenheit');
+        const res = await fetch('https://api.open-meteo.com/v1/forecast' +
+          '?latitude=41.2565&longitude=-95.9345' +
+          '&current_weather=true' +
+          '&daily=weathercode,temperature_2m_max,temperature_2m_min' +
+          '&temperature_unit=fahrenheit' +
+          '&timezone=America%2FChicago' +
+          '&forecast_days=4'');
         if (!res.ok) return;
         const data = await res.json();
         const t = Math.round(data?.current_weather?.temperature);
@@ -864,6 +870,7 @@
           const el = document.getElementById('live-temp');
           if (el) el.textContent = `${t}°`;
         }
+        renderForecast(data?.daily);
       } catch (err) {
         // Keep default fallback temp if blocked
       }
