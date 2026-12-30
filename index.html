@@ -862,7 +862,7 @@
           '&daily=weathercode,temperature_2m_max,temperature_2m_min' +
           '&temperature_unit=fahrenheit' +
           '&timezone=America%2FChicago' +
-          '&forecast_days=4'');
+          '&forecast_days=4');
         if (!res.ok) return;
         const data = await res.json();
         const t = Math.round(data?.current_weather?.temperature);
@@ -874,6 +874,46 @@
       } catch (err) {
         // Keep default fallback temp if blocked
       }
+    }
+
+    function weatherIconSvg(code) {
+      if (code === 0 || code === 1) {
+        return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C48F2D" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2"/></svg>';
+      }
+      if (code === 2 || code === 3 || code === 45 || code === 48) {
+        return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5A748A" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>';
+      }
+      return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6E8578" stroke-width="2"><path d="M20 17.58A5 5 0 0 0 18 8h-1.26A8 8 0 1 0 4 16.25"/><path d="M8 16h.01M12 18h.01M16 16h.01"/></svg>';
+    }
+
+    function renderForecast(daily) {
+      const card = document.getElementById('forecast-card-link');
+      if (!card || !daily || !Array.isArray(daily.time) || !daily.time.length) return;
+      const lows = daily.temperature_2m_min.map(Math.round);
+      const highs = daily.temperature_2m_max.map(Math.round);
+      const minAll = Math.min(...lows);
+      const maxAll = Math.max(...highs);
+      const span = Math.max(1, maxAll - minAll);
+
+      card.innerHTML = daily.time.slice(0, 4).map((iso, i) => {
+        const dt = parseLocalDate(iso);
+        const dayLabel = dt
+          ? new Intl.DateTimeFormat('en-US', { weekday: 'short' }).format(dt).toUpperCase()
+          : '---';
+        const lo = lows[i];
+        const hi = highs[i];
+        const leftPct = Math.round(((lo - minAll) / span) * 100);
+        const rightPct = Math.round(((maxAll - hi) / span) * 100);
+        const icon = weatherIconSvg(Number(daily.weathercode?.[i] ?? 0));
+        return `
+          <div class="fc-row">
+            <span class="fc-day">${dayLabel}</span>
+            ${icon}
+            <div class="fc-bar-wrap"><div class="fc-bar" style="left:${leftPct}%;right:${rightPct}%"></div></div>
+            <span class="fc-temps">${lo}° <strong>${hi}°</strong></span>
+          </div>
+        `;
+      }).join('');
     }
 
     // =========================================================
