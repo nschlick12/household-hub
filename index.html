@@ -627,7 +627,7 @@
           <h2 class="col-title">Next 7 Days</h2>
           <div class="col-actions">
             <span id="gcal-status" class="status-badge">Demo Data</span>
-            <button id="gcal-auth-btn" class="col-action" onclick="(true)">Sync Hub</button>
+            <button id="gcal-auth-btn" class="col-action" onclick="syncFromHub(true)">Sync Hub</button>
           </div>
         </div>
         <div class="filter-bar" id="member-filters">
@@ -741,7 +741,7 @@
       API_URL: 'https://script.google.com/macros/s/AKfycbzTja9HWSVPO3LPIwqX9oUfDxFeB77ainzAEjTahVJJWTzS5lAXAjU7j1TlehqD6_E4/exec',
       API_KEY: 'PLEASE_DONT_GUESS_MY_PASSWORD', // Replace with your exact API_KEY from household_hub_backend.gs
       POLL_INTERVAL_MS: 60000,
-      WEATHER_URL: 'https://www.wunderground.com/weather/us/ne/omaha/KNEOMAHA804'
+      WEATHER_URL: 'https://weather.com/weather/today/l/Omaha+NE?canonicalCityId=66b3a76a1647202b92266818b2798143e1601164785f0e2c7f3e445e31c55a0e'
     };
 
     const MEMBER_COLORS = {
@@ -856,13 +856,15 @@
 
     async function fetchLiveWeather() {
       try {
-        const res = await fetch('https://api.open-meteo.com/v1/forecast' +
+        const res = await fetch(
+          'https://api.open-meteo.com/v1/forecast' +
           '?latitude=41.2565&longitude=-95.9345' +
           '&current_weather=true' +
           '&daily=weathercode,temperature_2m_max,temperature_2m_min' +
           '&temperature_unit=fahrenheit' +
           '&timezone=America%2FChicago' +
-          '&forecast_days=4');
+          '&forecast_days=4'
+        );
         if (!res.ok) return;
         const data = await res.json();
         const t = Math.round(data?.current_weather?.temperature);
@@ -872,7 +874,7 @@
         }
         renderForecast(data?.daily);
       } catch (err) {
-        // Keep default fallback temp if blocked
+        // Keep default fallback temp/forecast if blocked
       }
     }
 
@@ -929,11 +931,19 @@
       );
     }
 
+    function parseLocalDate(iso) {
+      if (!iso) return null;
+      const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso).trim());
+      if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      const parsed = new Date(iso);
+      return Number.isNaN(parsed.getTime()) ? null : parsed;
+    }
+
     function normalizeCountdownDate(val) {
       if (!val) return '';
       const s = String(val).trim();
       if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-      let parsed = new Date(s);
+      const parsed = new Date(s);
       if (Number.isNaN(parsed.getTime())) return '';
       if (parsed.getFullYear() < 2020) {
         const now = new Date();
@@ -973,13 +983,6 @@
             .filter(c => c.date);
           if (normalized.length) state.countdowns = normalized;
         }
-        //if (Array.isArray(data.events)) {
-        //  const doneMap = new Map((state.events || []).map(e => [e.id, !!e.done]));
-        //  state.events = data.events.map(ev => Object.assign({}, ev, {
-        //    day: Number(ev.day),
-         //   done: doneMap.get(ev.id) || !!ev.done
-        //  }));
-       // }
         if (Array.isArray(data.events)) {
           const doneIds = new Set(state.events.filter(e => e.done).map(e => String(e.id)));
           state.events = data.events.map(e => Object.assign({}, e, {
@@ -1002,9 +1005,9 @@
         }
         saveState();
         renderAll();
-        if (showToast) toast('Synced with Household Hub Sheet');
+        if (showToast) toast('Synced with Google Sheets & Calendar');
       } catch (err) {
-        if (showToast) toast('Sync blocked or offline');
+        if (showToast) toast('Sync error — check Web App URL');
       } finally {
         if (btn) btn.textContent = 'Sync Hub';
       }
@@ -1015,29 +1018,25 @@
       try {
         await fetch(CONFIG.API_URL, {
           method: 'POST',
-          mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(Object.assign({}, payload, { key: CONFIG.API_KEY }))
+          body: JSON.stringify(Object.assign({ key: CONFIG.API_KEY }, payload))
         });
       } catch (err) {
-        toast('Could not save to Sheet');
+        // Optimistic local state already saved
       }
     }
 
     // =========================================================
-    // RENDERERS
+    // SCHEDULE (COL 1)
     // =========================================================
     function setFilter(member) {
       state.filter = member;
-      document.querySelectorAll('#member-filters .chip').forEach(btn => {
-        btn.classList.toggle('active', btn.textContent.trim() === member);
-      });
       saveState();
       renderSchedule();
     }
 
-    function toggleEvent(id) {
-      const ev = state.events.find(e => e.id === id);
+    function toggleEventDone(id) {
+      const ev = state.events.find(e => String(e.id) === String(id));
       if (!ev) return;
       ev.done = !ev.done;
       saveState();
@@ -1045,85 +1044,100 @@
     }
 
     function renderSchedule() {
+      const chips = document.querySelectorAll('#member-filters .chip');
+      chips.forEach(chip => {
+        const label = chip.textContent.trim();
+        chip.classList.toggle('active', label === (state.filter || 'All'));
+      });
+
       const el = document.getElementById('schedule-list');
       if (!el) return;
+      const now = new Date();
+      const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const activeFilter = state.filter || 'All';
-      document.querySelectorAll('#member-filters .chip').forEach(btn => {
-        btn.classList.toggle('active', btn.textContent.trim() === activeFilter);
-      });
-      const items = activeFilter === 'All'
-        ? state.events
-        : state.events.filter(e => e.member === activeFilter);
+      const html = [];
 
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const days = Array.from({ length: 7 }, (_, idx) => {
-        const dt = new Date(today.getFullYear(), today.getMonth(), today.getDate() + idx);
-        const dayStr = new Intl.DateTimeFormat('en-US', {
-          weekday: 'short', month: 'short', day: 'numeric'
-        }).format(dt);
-        const prefix = idx === 0 ? 'Today — ' : idx === 1 ? 'Tomorrow — ' : '';
-        return { idx, name: prefix + dayStr };
-      });
+      for (let dayIdx = 0; dayIdx < 7; dayIdx++) {
+        const d = new Date(base.getTime());
+        d.setDate(base.getDate() + dayIdx);
+        const dayEvents = state.events.filter(ev => {
+          const sameDay = Number(ev.day) === dayIdx;
+          const matchesMember = activeFilter === 'All' || ev.member === activeFilter;
+          return sameDay && matchesMember;
+        });
+        if (!dayEvents.length) continue;
 
-      el.innerHTML = days.map(d => {
-        const list = items.filter(e => Number(e.day) === d.idx);
-        const rows = list.length
-          ? list.map(ev => `
-              <button type="button" class="event-row ${ev.done ? 'done' : ''}" onclick="toggleEvent('${ev.id}')">
-                <span class="event-time">${ev.time}</span>
-                <span class="dot" style="background:${MEMBER_COLORS[ev.member] || '#2B4257'}"></span>
-                <div style="min-width:0">
-                  <div class="event-title">${ev.title}</div>
-                  <div class="event-meta">${ev.note || ''}</div>
-                </div>
-              </button>
-            `).join('')
-          : `<div style="font-size:13px;color:var(--ink-subtle);padding:6px 4px;">No events</div>`;
-        return `<div class="day-label"><span>${d.name}</span><span>${list.length}</span></div>${rows}`;
-      }).join('');
+        const heading = dayIdx === 0
+          ? 'Today'
+          : dayIdx === 1
+            ? 'Tomorrow'
+            : new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'short', day: 'numeric' }).format(d);
+
+        html.push(`<div class="day-label"><span>${heading}</span><span>${dayEvents.length}</span></div>`);
+        dayEvents.forEach(ev => {
+          const color = MEMBER_COLORS[ev.member] || '#2B4257';
+          const safeId = String(ev.id).replace(/'/g, "\\'");
+          html.push(`
+            <button type="button" class="event-row ${ev.done ? 'done' : ''}" onclick="toggleEventDone('${safeId}')">
+              <span class="event-time">${ev.time || ''}</span>
+              <span class="dot" style="background:${color}"></span>
+              <div>
+                <div class="event-title">${ev.title || '(Untitled)'}</div>
+                ${ev.note ? `<div class="event-meta">${ev.note}</div>` : ''}
+              </div>
+            </button>
+          `);
+        });
+      }
+
+      el.innerHTML = html.length
+        ? html.join('')
+        : '<div class="event-meta" style="padding:12px 4px;">No events for this filter.</div>';
     }
 
+    // =========================================================
+    // KITCHEN & GROCERIES (COL 2)
+    // =========================================================
     function saveDinner(val) {
-      state.dinner = val.trim() || 'TBD';
+      const dinner = String(val || '').trim() || 'TBD';
+      state.dinner = dinner;
       saveState();
-      postToHub({ action: 'setDinner', dinner: state.dinner });
-      toast('Dinner plan updated');
+      postToHub({ action: 'setDinner', dinner });
+      toast('Dinner updated');
     }
 
     function addGrocery(e) {
       e.preventDefault();
-      const inp = document.getElementById('grocery-input');
-      const v = inp.value.trim();
-      if (!v) return;
-      const id = 'g_' + Date.now();
-      state.groceries.unshift({ id, text: v, done: false });
-      inp.value = '';
+      const input = document.getElementById('grocery-input');
+      const text = (input?.value || '').trim();
+      if (!text) return;
+      const item = { id: 'g_' + Date.now(), text, done: false };
+      state.groceries.push(item);
+      if (input) input.value = '';
       saveState();
       renderGroceries();
-      postToHub({ action: 'addGrocery', id, text: v });
+      postToHub({ action: 'addGrocery', id: item.id, text: item.text });
     }
 
-    function quickAdd(name) {
-      const id = 'g_' + Date.now();
-      state.groceries.unshift({ id, text: name, done: false });
+    function quickAdd(text) {
+      const item = { id: 'g_' + Date.now(), text, done: false };
+      state.groceries.push(item);
       saveState();
       renderGroceries();
-      postToHub({ action: 'addGrocery', id, text: name });
-      toast(`Added ${name}`);
+      postToHub({ action: 'addGrocery', id: item.id, text: item.text });
     }
 
     function toggleGrocery(id) {
-      const item = state.groceries.find(g => g.id === id);
+      const item = state.groceries.find(g => String(g.id) === String(id));
       if (!item) return;
       item.done = !item.done;
       saveState();
       renderGroceries();
-      postToHub({ action: 'toggleGrocery', id, done: item.done });
+      postToHub({ action: 'toggleGrocery', id: item.id, done: item.done });
     }
 
     function deleteGrocery(id) {
-      state.groceries = state.groceries.filter(g => g.id !== id);
+      state.groceries = state.groceries.filter(g => String(g.id) !== String(id));
       saveState();
       renderGroceries();
       postToHub({ action: 'deleteGrocery', id });
@@ -1134,25 +1148,33 @@
       saveState();
       renderGroceries();
       postToHub({ action: 'clearDoneGroceries' });
-      toast('Cleared completed items');
+      toast('Cleared completed groceries');
     }
 
     function renderGroceries() {
-      const dInp = document.getElementById('dinner-input');
-      if (dInp && document.activeElement !== dInp) dInp.value = state.dinner || 'TBD';
+      const dinnerEl = document.getElementById('dinner-input');
+      if (dinnerEl && document.activeElement !== dinnerEl) {
+        dinnerEl.value = state.dinner || 'TBD';
+      }
       const el = document.getElementById('grocery-list');
       if (!el) return;
-      el.innerHTML = state.groceries.map(g => `
-        <div class="grocery-item ${g.done ? 'done' : ''}">
-          <label>
-            <input type="checkbox" ${g.done ? 'checked' : ''} onchange="toggleGrocery('${g.id}')" />
-            <span>${g.text}</span>
-          </label>
-          <button class="grocery-del" onclick="deleteGrocery('${g.id}')" aria-label="Delete item">&times;</button>
-        </div>
-      `).join('');
+      el.innerHTML = state.groceries.map(g => {
+        const safeId = String(g.id).replace(/'/g, "\\'");
+        return `
+          <div class="grocery-item ${g.done ? 'done' : ''}">
+            <label>
+              <input type="checkbox" ${g.done ? 'checked' : ''} onchange="toggleGrocery('${safeId}')" />
+              <span>${g.text}</span>
+            </label>
+            <button type="button" class="grocery-del" onclick="deleteGrocery('${safeId}')" title="Remove">&times;</button>
+          </div>
+        `;
+      }).join('');
     }
 
+    // =========================================================
+    // GARAGE & HOME UPKEEP (COL 3)
+    // =========================================================
     function markUpkeepDone(id) {
       const item = state.upkeep.find(u => String(u.id) === String(id));
       if (!item) return;
@@ -1187,7 +1209,7 @@
         const pct = Math.max(0, Math.min(100, Number(u.pct) || 0));
         const safeId = String(u.id).replace(/'/g, "\\'");
         return `
-          <button type="button" class="upkeep-card" data-upkeep-id="${u.id}" onclick="markUpkeepDone('${safeId}')" title="Tap to mark done">
+          <button type="button" class="upkeep-card" onclick="markUpkeepDone('${safeId}')" title="Tap to mark done">
             <div class="upkeep-top">
               <span class="upkeep-name">${u.name}</span>
               <span class="upkeep-badge ${tone}">${u.status}</span>
@@ -1199,43 +1221,45 @@
       }).join('');
     }
 
-    function parseLocalDate(str) {
-      if (!str) return null;
-      const m = String(str).match(/^(\d{4})-(\d{2})-(\d{2})/);
-      if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-      const d = new Date(str);
-      return Number.isNaN(d.getTime()) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
-    }
-
+    // =========================================================
+    // COUNTDOWNS (COL 4)
+    // =========================================================
     function submitCountdown(e) {
       e.preventDefault();
-      const id = 'c_' + Date.now();
-      const label = document.getElementById('cd-label').value.trim();
-      const date = document.getElementById('cd-date').value;
-      state.countdowns.push({ id, label, date });
+      const label = (document.getElementById('cd-label')?.value || '').trim();
+      const date = (document.getElementById('cd-date')?.value || '').trim();
+      if (!label || !date) return;
+      const item = { id: 'c_' + Date.now(), label, date };
+      state.countdowns.push(item);
+      document.getElementById('cd-label').value = '';
+      document.getElementById('cd-date').value = '';
+      closeModal('countdown-modal');
       saveState();
       renderCountdowns();
-      postToHub({ action: 'addCountdown', id, label, date });
-      e.target.reset();
-      closeModal('countdown-modal');
+      postToHub({ action: 'addCountdown', id: item.id, label: item.label, date: item.date });
       toast('Countdown added');
     }
 
     function renderCountdowns() {
       const el = document.getElementById('countdown-list');
       if (!el) return;
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      el.innerHTML = state.countdowns.map(c => {
-        const target = parseLocalDate(c.date);
-        const days = target ? Math.max(0, Math.ceil((target - today) / 86400000)) : 0;
-        return `
-          <div class="countdown-row">
-            <span class="cd-label">${c.label}</span>
-            <span class="cd-days">${days}<small>d</small></span>
-          </div>
-        `;
-      }).join('');
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const rows = state.countdowns
+        .map(c => {
+          const dt = parseLocalDate(c.date);
+          const days = dt ? Math.ceil((dt - today) / 86400000) : null;
+          return Object.assign({}, c, { days });
+        })
+        .filter(c => c.days !== null)
+        .sort((a, b) => a.days - b.days);
+
+      el.innerHTML = rows.map(c => `
+        <div class="countdown-row">
+          <span class="cd-label">${c.label}</span>
+          <span class="cd-days">${c.days}<small>${c.days === 1 ? 'day' : 'days'}</small></span>
+        </div>
+      `).join('');
     }
 
     function renderAll() {
